@@ -107,7 +107,7 @@ const Assessment = () => {
 
   // Manual Payment Modal
   const [showManualModal, setShowManualModal] = useState(false);
-  const [paymentGateway, setPaymentGateway] = useState("razorpay");
+  const [paymentGateway, setPaymentGateway] = useState("easebuzz");
   const [paymentReference, setPaymentReference] = useState("");
   const [manualPaymentLoading, setManualPaymentLoading] = useState(false);
 
@@ -182,7 +182,7 @@ const Assessment = () => {
 
   const handleManualPayment = (payment) => {
     setSelectedAssessment(payment);
-    setPaymentGateway("razorpay");
+    setPaymentGateway("easebuzz");
     setPaymentReference("");
     setShowManualModal(true);
   };
@@ -190,7 +190,7 @@ const Assessment = () => {
   const closeManualModal = () => {
     setShowManualModal(false);
     setSelectedAssessment(null);
-    setPaymentGateway("razorpay");
+    setPaymentGateway("easebuzz");
     setPaymentReference("");
   };
 

@@ -298,7 +298,7 @@ const CertificateCard = ({
                 <span className="text-gray-400">Final Score</span>
                 <span className="inline-flex items-center gap-1 font-bold text-emerald-400">
                   <Sparkles size={14} />
-                  {(score / program.totalQuestions) * 100}% (Passed)
+                  {(score / (certificate.totalQuestions || program.totalQuestions)) * 100}% (Passed)
                 </span>
               </div>
 

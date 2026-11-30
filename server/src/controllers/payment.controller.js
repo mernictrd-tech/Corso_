@@ -122,45 +122,8 @@ const createPaymentOrder = async (req, res) => {
     const customerMobile = mobile.trim();
 
     // ---------------------------------------------------------
-    // Create Razorpay order
-    // ---------------------------------------------------------
-
-    const receipt = `cert_${Date.now()}`;
-
-    const order = await razorpay.orders.create({
-      amount: certificateFee * 100,
-      currency: "INR",
-      receipt,
-
-      notes: {
-        assessmentId: assessmentId.toString(),
-        programId: programId.toString(),
-
-        studentName: customerName,
-        studentEmail: customerEmail,
-        studentMobile: customerMobile,
-      },
-    });
-
-    // ---------------------------------------------------------
     // Save payment record
     // ---------------------------------------------------------
-
-    // const payment = await Payment.create({
-    //   program: programId,
-    //   assessment: assessmentId,
-
-    //   customerName,
-    //   customerEmail,
-    //   customerMobile,
-
-    //   amount: certificateFee,
-    //   currency: "INR",
-
-    //   razorpayOrderId: order.id,
-
-    //   status: "created",
-    // });
 
     const payment = await Payment.create({
       program: programId,
@@ -171,14 +134,40 @@ const createPaymentOrder = async (req, res) => {
       amount: certificateFee,
       currency: "INR",
       gateway: "easebuzz",
+      paymentMethod: "online",
       status: "created",
     });
+   
+    try {
+      await sendMetaEvent({
+        eventName: "InitiateCheckout",
 
-    const returnUrl = process.env.SKILIUM_RETURN_URL;
+        eventId: checkoutEventId,
+
+        eventSourceUrl: eventSourceUrl || "https://skilium.in/",
+
+        userData: {
+          client_ip_address: req.ip,
+          client_user_agent: req.get("user-agent"),
+
+          ...(fbp ? { fbp } : {}),
+          ...(fbc ? { fbc } : {}),
+        },
+
+        customData: {
+          currency: "INR",
+          value: certificateFee,
+          content_type: "product",
+          content_ids: [String(programId)],
+        },
+      });
+    } catch (metaError) {
+      console.error("Meta CAPI InitiateCheckout failed:", metaError.message);
+    }
 
     const tokenPayload = {
       paymentId: payment._id.toString(),
-      amount: certificateFee * 100, // paise (PHP divides by 100)
+      amount: certificateFee * 100,
       currency: "INR",
       name: customerName,
       email: customerEmail,
@@ -216,28 +205,6 @@ const createPaymentOrder = async (req, res) => {
       },
     });
 
-    try {
-      await sendMetaEvent({
-        eventName: "InitiateCheckout",
-        eventId: checkoutEventId,
-        eventSourceUrl: "https://skilium.in/",
-        userData: {
-          client_ip_address: req.ip,
-          client_user_agent: req.get("user-agent"),
-          ...(fbp ? { fbp } : {}),
-          ...(fbc ? { fbc } : {}),
-        },
-        customData: {
-          currency: "INR",
-          value: certificateFee,
-          content_type: "product",
-          content_ids: [String(programId)],
-        },
-      });
-    } catch (metaError) {
-      // A Meta tracking failure must not break Razorpay checkout.
-      console.error("Meta CAPI InitiateCheckout failed:", metaError.message);
-    }
 
     // ---------------------------------------------------------
     // Response
@@ -503,6 +470,7 @@ const handlePartnerCallback = async (req, res) => {
         program: program._id,
         attempt: assessment._id,
         payment: payment._id,
+        totalQuestions: assessment.totalQuestions,
         certificateId,
         documentIdentifier,
         score: assessment.score,
@@ -1464,7 +1432,6 @@ const manualPayment = async (req, res) => {
     // --------------------------------------------------
 
     await session.withTransaction(async () => {
-
       // ------------------------------------------------
       // FIND ASSESSMENT
       // ------------------------------------------------
@@ -1472,10 +1439,9 @@ const manualPayment = async (req, res) => {
       assessment = await Assessment.findById(assessmentId).session(session);
 
       if (!assessment || !assessment.passed) {
-        throw Object.assign(
-          new Error("Valid passed assessment not found."),
-          { statusCode: 400 }
-        );
+        throw Object.assign(new Error("Valid passed assessment not found."), {
+          statusCode: 400,
+        });
       }
 
       // ------------------------------------------------
@@ -1492,7 +1458,7 @@ const manualPayment = async (req, res) => {
       if (!payment) {
         throw Object.assign(
           new Error("Payment record not found for this assessment."),
-          { statusCode: 404 }
+          { statusCode: 404 },
         );
       }
 
@@ -1501,10 +1467,9 @@ const manualPayment = async (req, res) => {
       // ------------------------------------------------
 
       if (payment.status === "paid") {
-        throw Object.assign(
-          new Error("Payment has already been verified."),
-          { statusCode: 400 }
-        );
+        throw Object.assign(new Error("Payment has already been verified."), {
+          statusCode: 400,
+        });
       }
 
       // ------------------------------------------------
@@ -1514,19 +1479,20 @@ const manualPayment = async (req, res) => {
       program = await Program.findById(payment.program).session(session);
 
       if (!program) {
-        throw Object.assign(
-          new Error("Program not found."),
-          { statusCode: 404 }
-        );
+        throw Object.assign(new Error("Program not found."), {
+          statusCode: 404,
+        });
       }
 
       // ------------------------------------------------
       // FIND EXISTING STUDENT
       // ------------------------------------------------
 
-      student = await userModel.findOne({
-        email: payment.customerEmail,
-      }).session(session);
+      student = await userModel
+        .findOne({
+          email: payment.customerEmail,
+        })
+        .session(session);
 
       // ------------------------------------------------
       // VALIDATE ASSESSMENT OWNERSHIP
@@ -1539,7 +1505,7 @@ const manualPayment = async (req, res) => {
         ) {
           throw Object.assign(
             new Error("This assessment belongs to another student."),
-            { statusCode: 403 }
+            { statusCode: 403 },
           );
         }
       }
@@ -1561,7 +1527,7 @@ const manualPayment = async (req, res) => {
               termsAccepted: true,
             },
           ],
-          { session }
+          { session },
         );
 
         student = createdStudents[0];
@@ -1625,12 +1591,13 @@ const manualPayment = async (req, res) => {
               payment: payment._id,
               certificateId,
               documentIdentifier,
+              totalQuestions: assessment.totalQuestions,
               score: assessment.score,
               issueDate: new Date(),
               status: "Issued",
             },
           ],
-          { session }
+          { session },
         );
 
         certificate = createdCertificates[0];
@@ -1662,7 +1629,7 @@ const manualPayment = async (req, res) => {
             headers: {
               "Content-Type": "application/json",
             },
-          }
+          },
         );
 
         tid = response.data?.TID;
@@ -1670,12 +1637,8 @@ const manualPayment = async (req, res) => {
         if (!tid) {
           throw new Error("TID API did not return TID");
         }
-
       } catch (error) {
-        console.error(
-          "TID API failed:",
-          error.response?.data || error.message
-        );
+        console.error("TID API failed:", error.response?.data || error.message);
 
         tid = `TEMP${Math.floor(10000 + Math.random() * 900000)}`;
       }
@@ -1776,7 +1739,6 @@ const manualPayment = async (req, res) => {
         },
       },
     });
-
   } catch (error) {
     console.error("Manual payment error:", error);
 
@@ -1784,12 +1746,10 @@ const manualPayment = async (req, res) => {
       success: false,
       message: error.message || "Manual payment processing failed.",
     });
-
   } finally {
     await session.endSession();
   }
 };
-
 
 // const manualPayment = async (req, res) => {
 //   const session = await mongoose.startSession();
@@ -2147,8 +2107,8 @@ const getPaymentDetails = async (req, res) => {
   try {
     const payment = await Payment.findById(req.params.paymentId)
       .populate("student", "fullName email tid")
-      .populate("program", "name")
-      .populate("assessment", "score passed");
+      .populate("program", "name totalQuestions")
+      .populate("assessment", "score passed totalQuestions");
 
     if (!payment) {
       return res.status(404).json({ success: false, message: "Not found." });

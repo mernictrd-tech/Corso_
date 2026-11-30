@@ -46,6 +46,12 @@ const certificateSchema = new mongoose.Schema(
       index: true,
     },
 
+    totalQuestions: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
     documentIdentifier: {
       type: String,
       required: true,
@@ -73,11 +79,7 @@ const certificateSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-module.exports =
-  mongoose.model(
-    "Certificate",
-    certificateSchema
-  );
+module.exports = mongoose.model("Certificate", certificateSchema);

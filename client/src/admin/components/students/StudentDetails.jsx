@@ -233,7 +233,7 @@ const StudentDetails = () => {
 
                       <td className="px-4 py-4">
                         <span className="font-mono text-xs text-slate-500">
-                          {purchase.razorpayPaymentId || "-"}
+                          {purchase.gatewayPaymentId || purchase.razorpayPaymentId ||"-"}
                         </span>
                       </td>
 

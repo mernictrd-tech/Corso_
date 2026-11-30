@@ -63,7 +63,7 @@ const PaymentPopup = ({
     awaiting: {
       button: "Waiting for payment…",
       helper:
-        "Complete the payment in the Razorpay window. Do not close this screen.",
+        "Complete the payment in the window. Do not close this screen.",
     },
     verifying: {
       button: "Verifying payment…",
