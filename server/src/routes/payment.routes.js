@@ -7,8 +7,10 @@ const {
   verifyPayment,
   manualPayment,
   handlePartnerCallback,
-  getPaymentDetails
+  getPaymentDetails,
 } = require("../controllers/payment.controller");
+
+const adminProtect = require("../middleware/adminProtect.middleware");
 
 router.post("/create-order", createPaymentOrder);
 
@@ -19,6 +21,6 @@ router.get("/:paymentId", getPaymentDetails);
 router.post("/partner-callback", handlePartnerCallback);
 
 // Manual payment (Admin only)
-router.post("/manual-verify", manualPayment);
+router.post("/manual-verify", adminProtect, manualPayment);
 
 module.exports = router;

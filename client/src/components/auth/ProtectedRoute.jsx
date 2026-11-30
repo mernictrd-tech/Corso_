@@ -24,7 +24,7 @@ const ProtectedRoute = () => {
   }, []);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div></div>;
   }
 
   return authenticated ? <Outlet /> : <Navigate to="/" replace />;

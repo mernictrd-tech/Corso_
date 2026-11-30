@@ -1,4 +1,3 @@
-
 const Assessment = require("../models/assessment.model");
 const Payment = require("../models/payment.model");
 
@@ -15,7 +14,7 @@ const getIndiaDate = () => {
   }).formatToParts(new Date());
 
   const values = Object.fromEntries(
-    parts.map(({ type, value }) => [type, value])
+    parts.map(({ type, value }) => [type, value]),
   );
 
   return `${values.year}-${values.month}-${values.day}`;
@@ -108,9 +107,7 @@ const getCustomRange = (from, to) => {
       ? new Date(`${from}T00:00:00+05:30`)
       : new Date("1970-01-01T00:00:00.000Z"),
 
-    end: to
-      ? new Date(`${addDays(to, 1)}T00:00:00+05:30`)
-      : new Date(),
+    end: to ? new Date(`${addDays(to, 1)}T00:00:00+05:30`) : new Date(),
   };
 };
 
@@ -217,11 +214,51 @@ module.exports = {
         },
         {
           $project: {
-            _id: 0,
-            totalAssessments: 1,
-            paidAssessments: 1,
-            trackedStudents: 1,
-            untrackedStudents: 1,
+            _id: 1,
+            assessmentId: "$assessmentDetails._id",
+
+            // Customer information
+            fullName: {
+              $ifNull: ["$customerName", "N/A"],
+            },
+            email: {
+              $ifNull: ["$customerEmail", "N/A"],
+            },
+            phone: {
+              $ifNull: ["$customerMobile", "N/A"],
+            },
+
+            // Payment information
+            amount: {
+              $ifNull: ["$amount", 0],
+            },
+            currency: 1,
+
+            paymentStatus: {
+              $ifNull: ["$status", "created"],
+            },
+
+            // ADD THESE THREE FIELDS
+            gatewayPaymentId: {
+              $ifNull: ["$gatewayPaymentId", ""],
+            },
+            paymentMethod: {
+              $ifNull: ["$paymentMethod", "online"],
+            },
+            gateway: {
+              $ifNull: ["$gateway", "razorpay"],
+            },
+
+            razorpayOrderId: 1,
+            razorpayPaymentId: 1,
+            paidAt: 1,
+
+            // Assessment information
+            totalQuestions: "$assessmentDetails.totalQuestions",
+            score: "$assessmentDetails.score",
+            percentage: "$assessmentDetails.percentage",
+            passed: "$assessmentDetails.passed",
+            completedAt: "$assessmentDetails.completedAt",
           },
         },
       ]);

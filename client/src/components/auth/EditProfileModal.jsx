@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { X, User, Mail, Save, Camera, PhoneCall,Lock,
+import {
+  X,
+  User,
+  Mail,
+  Save,
+  Camera,
+  PhoneCall,
+  Lock,
   Eye,
-  EyeOff,  } from "lucide-react";
+  EyeOff,
+} from "lucide-react";
 
 import api from "../../services/api";
 
@@ -17,6 +25,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
   });
 
   const [preview, setPreview] = useState("");
+  const [imageError ,setImageError] = useState(false);
 
   const [loading, setLoading] = useState(false);
 
@@ -65,21 +74,16 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/webp",
-    ];
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
-      alert("Please select a JPG, PNG or WEBP image.");
+      toast.error("Please select a JPG, PNG or WEBP image.");
       e.target.value = "";
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      alert("Profile image must be less than 2MB.");
+      toast.error("Profile image must be less than 2MB.");
       e.target.value = "";
       return;
     }
@@ -114,31 +118,31 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
     const trimmedName = form.name.trim();
 
     if (!trimmedName) {
-      alert("Name is required.");
+      toast.error("Name is required.");
       return;
     }
 
     if (trimmedName.length < 2) {
-      alert("Name must be at least 2 characters.");
+      toast.error("Name must be at least 2 characters.");
       return;
     }
 
     if (trimmedName.length > 50) {
-      alert("Name cannot exceed 50 characters.");
+      toast.error("Name cannot exceed 50 characters.");
       return;
     }
 
     const trimmedEmail = form.email.trim();
 
     if (!trimmedEmail) {
-      alert("Email is required.");
+      toast.error("Email is required.");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(trimmedEmail)) {
-      alert("Please enter a valid email address.");
+      toast.error("Please enter a valid email address.");
       return;
     }
 
@@ -146,7 +150,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
     const trimmedPhone = form.phone.trim();
 
     if (!trimmedPhone) {
-      alert("Phone is required.");
+      toast.error("Phone is required.");
       return;
     }
 
@@ -175,9 +179,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
     } catch (error) {
       console.error("Update profile failed:", error);
 
-      toast.error(
-        error.response?.data?.message || "Failed to update profile."
-      );
+      toast.error(error.response?.data?.message || "Failed to update profile.");
     } finally {
       setLoading(false);
     }
@@ -215,9 +217,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
     }
 
     if (newPassword === currentPassword) {
-      toast.error(
-        "New password must be different from your current password."
-      );
+      toast.error("New password must be different from your current password.");
       return;
     }
 
@@ -242,12 +242,10 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
         },
         {
           withCredentials: true,
-        }
+        },
       );
 
-      toast.success(
-        data.message || "Password changed successfully."
-      );
+      toast.success(data.message || "Password changed successfully.");
 
       setPasswordForm({
         currentPassword: "",
@@ -258,8 +256,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
       console.error("Change password failed:", error);
 
       toast.error(
-        error.response?.data?.message ||
-          "Failed to change password."
+        error.response?.data?.message || "Failed to change password.",
       );
     } finally {
       setPasswordLoading(false);
@@ -279,9 +276,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-white">
-              Edit Profile
-            </h2>
+            <h2 className="text-xl font-semibold text-white">Edit Profile</h2>
 
             <p className="mt-1 text-sm text-gray-400">
               Update your account information
@@ -301,11 +296,13 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
         <div className="mt-6 flex flex-col items-center">
           <div className="relative">
-            {preview ? (
+            {preview && !imageError ? (
               <img
                 src={getImageUrl(preview)}
                 alt="Profile"
+                referrerPolicy="no-referrer"
                 className="h-24 w-24 rounded-full border-2 border-cyan-500 object-cover"
+                onError={() => setImageError(true)}
               />
             ) : (
               <div className="flex h-24 w-24 items-center justify-center rounded-full bg-cyan-500 text-3xl font-bold text-black">
@@ -455,10 +452,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
             </p>
           </div>
 
-          <form
-            onSubmit={handleChangePassword}
-            className="space-y-4"
-          >
+          <form onSubmit={handleChangePassword} className="space-y-4">
             {/* Current Password */}
 
             <div>
@@ -483,9 +477,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowCurrentPassword((prev) => !prev)
-                  }
+                  onClick={() => setShowCurrentPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-cyan-400"
                 >
                   {showCurrentPassword ? (
@@ -521,16 +513,10 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowNewPassword((prev) => !prev)
-                  }
+                  onClick={() => setShowNewPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-cyan-400"
                 >
-                  {showNewPassword ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
+                  {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
 
@@ -553,9 +539,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
                 />
 
                 <input
-                  type={
-                    showConfirmPassword ? "text" : "password"
-                  }
+                  type={showConfirmPassword ? "text" : "password"}
                   name="confirmPassword"
                   value={passwordForm.confirmPassword}
                   onChange={handlePasswordChange}
@@ -565,9 +549,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowConfirmPassword((prev) => !prev)
-                  }
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-cyan-400"
                 >
                   {showConfirmPassword ? (
@@ -588,9 +570,7 @@ const EditProfileModal = ({ profile, close, onSuccess }) => {
             >
               <Lock size={17} />
 
-              {passwordLoading
-                ? "Changing Password..."
-                : "Change Password"}
+              {passwordLoading ? "Changing Password..." : "Change Password"}
             </button>
           </form>
         </div>

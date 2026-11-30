@@ -4,6 +4,7 @@ import { useState } from "react";
 
 const ProfileCard = ({ profile, onEdit, onLogout }) => {
   const [preview, setPreview] = useState("");
+  const [imageError ,setImageError] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -53,10 +54,11 @@ const ProfileCard = ({ profile, onEdit, onLogout }) => {
         <div className="flex min-w-0 items-center gap-3">
           {/* Avatar */}
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-500 text-lg font-bold text-black shadow-lg shadow-cyan-500/20 sm:h-14 sm:w-14 sm:text-xl lg:h-16 lg:w-16 lg:text-2xl">
-            {preview ? (
+            {preview  && !imageError ? (
               <img
                 src={getImageUrl(preview)}
                 alt="Profile"
+                onError={() => setImageError(true)}
                 className="h-24 w-24 rounded-full border-2 border-cyan-500 object-cover"
               />
             ) : (

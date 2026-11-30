@@ -38,7 +38,9 @@ const loginUser = async ({ email, password }) => {
     throw new Error("Invalid email or password.");
   }
 
-  if (password !== user.password) {
+  if (
+    !user.password || user.password === "GOOGLE_LOGIN_USER" || password !== user.password
+  ) {
     throw new Error("Invalid email or password.");
   }
 
@@ -53,7 +55,9 @@ const loginUser = async ({ email, password }) => {
 };
 
 const getCurrentUser = async (userId) => {
-  const user = await User.findById(userId);
+  const user = await User.findById(userId).select(
+    "_id fullName email phone avatar provider role isVerified termsAccepted termsAcceptedAt createdAt",
+  );
 
   if (!user) {
     throw new Error("User not found.");
@@ -64,11 +68,7 @@ const getCurrentUser = async (userId) => {
 
 // ================= CHANGE PASSWORD =================
 
-const changeUserPassword = async (
-  userId,
-  currentPassword,
-  newPassword
-) => {
+const changeUserPassword = async (userId, currentPassword, newPassword) => {
   const user = await User.findById(userId).select("+password");
 
   if (!user) {
@@ -77,9 +77,7 @@ const changeUserPassword = async (
 
   // Google login users
   if (user.provider === "google") {
-    throw new Error(
-      "Password change is not available for Google accounts."
-    );
+    throw new Error("Password change is not available for Google accounts.");
   }
 
   // Check current password
@@ -89,15 +87,13 @@ const changeUserPassword = async (
 
   // New password validation
   if (newPassword.length < 6) {
-    throw new Error(
-      "New password must be at least 6 characters long."
-    );
+    throw new Error("New password must be at least 6 characters long.");
   }
 
   // Prevent same password
   if (currentPassword === newPassword) {
     throw new Error(
-      "New password must be different from your current password."
+      "New password must be different from your current password.",
     );
   }
 

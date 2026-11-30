@@ -55,7 +55,7 @@ const paymentSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["online", "manual", "bank_transfer", "upi", "cash", "other"],
+      enum: ["online", "manual"],
       default: "online",
     },
 

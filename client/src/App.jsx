@@ -8,7 +8,7 @@ function App() {
     <>
       <Routes>
         <Route path="/admin/*" element={<AdminRoutes />} />
-        
+
         <Route path="/*" element={<AppRoutes />} />
       </Routes>
 
@@ -20,6 +20,18 @@ function App() {
             background: "#111827",
             color: "#fff",
             border: "1px solid #164e63",
+          },
+          success: {
+            iconTheme: {
+              primary: "#06b6d4",
+              secondary: "#000",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "#ef4444",
+              secondary: "#fff",
+            },
           },
         }}
       />

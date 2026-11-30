@@ -724,19 +724,17 @@ const Assessment = () => {
                     {getPaymentBadge(selectedAssessment.paymentStatus)}
                   </div>
 
-                  <div>
+                  {/* <div>
                     <p className="text-xs text-slate-500">Razorpay Order ID</p>
                     <p className="mt-1 break-all text-sm font-medium text-slate-800">
                       {selectedAssessment.razorpayOrderId || "-"}
                     </p>
-                  </div>
+                  </div> */}
 
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Razorpay Payment ID
-                    </p>
+                    <p className="text-xs text-slate-500">Payment ID</p>
                     <p className="mt-1 break-all text-sm font-medium text-slate-800">
-                      {selectedAssessment.razorpayPaymentId || "-"}
+                      {selectedAssessment.razorpayPaymentId || selectedAssessment.gatewayPaymentId ||"-"}
                     </p>
                   </div>
 
@@ -843,27 +841,16 @@ const Assessment = () => {
                   >
                     <option value="razorpay">Razorpay</option>
                     <option value="easebuzz">Easebuzz</option>
-                    <option value="bank_transfer">Bank Transfer</option>
-                    <option value="upi">UPI</option>
-                    <option value="cash">Cash</option>
-                    <option value="other">Other</option>
                   </select>
                 </div>
 
                 {/* PAYMENT REFERENCE */}
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    {paymentGateway === "razorpay"
-                      ? "Razorpay Payment ID"
-                      : paymentGateway === "easebuzz"
-                        ? "Easebuzz Transaction ID"
-                        : paymentGateway === "bank_transfer"
-                          ? "Bank Transaction Reference"
-                          : paymentGateway === "upi"
-                            ? "UPI Transaction ID"
-                            : paymentGateway === "cash"
-                              ? "Receipt Number"
-                              : "Payment Reference"}{" "}
+                    {paymentGateway === "easebuzz"
+                      ? "Easebuzz Payment ID"
+                      :  "Razorpay Transaction ID"
+                        }{" "}
                     *
                   </label>
 
@@ -874,15 +861,7 @@ const Assessment = () => {
                     placeholder={
                       paymentGateway === "razorpay"
                         ? "pay_xxxxxxxxxxxxx"
-                        : paymentGateway === "easebuzz"
-                          ? "Enter Easebuzz Transaction ID"
-                          : paymentGateway === "bank_transfer"
-                            ? "Enter bank transaction reference"
-                            : paymentGateway === "upi"
-                              ? "Enter UPI transaction ID"
-                              : paymentGateway === "cash"
-                                ? "Enter receipt number"
-                                : "Enter payment reference"
+                        : "Enter Easebuzz Transaction ID"
                     }
                     required
                     disabled={manualPaymentLoading}

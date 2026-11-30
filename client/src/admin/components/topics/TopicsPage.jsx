@@ -391,7 +391,7 @@ const TopicsPage = () => {
         {/* Table */}
         <div className="mt-6">
           {loading ? (
-            <div className="rounded-2xl border border-gray-800 bg-[#10141D] p-10 text-center text-gray-400">
+            <div className="rounded-2xl p-10 text-center text-gray-400">
               Loading topics...
             </div>
           ) : (
