@@ -3,8 +3,6 @@ const Admin = require("../models/admin.model");
 
 const adminProtect = async (req, res, next) => {
   try {
-    console.log("Cookies:", req.cookies);
-    console.log("Authorization:", req.headers.authorization);
 
     let token;
 
