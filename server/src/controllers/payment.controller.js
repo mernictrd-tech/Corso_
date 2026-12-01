@@ -191,9 +191,9 @@ const createPaymentOrder = async (req, res) => {
       message: "Payment order created.",
       data: {
         paymentId: payment._id,
-        orderId: order.id,
-        amount: order.amount,
-        currency: order.currency,
+        orderId: payment._id,
+        amount: certificateFee * 100,
+        currency: "INR",
         key: process.env.RAZORPAY_KEY_ID,
         checkoutUrl,
         student: {

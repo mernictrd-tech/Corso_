@@ -62,8 +62,7 @@ const PaymentPopup = ({
     },
     awaiting: {
       button: "Waiting for payment…",
-      helper:
-        "Complete the payment in the window. Do not close this screen.",
+      helper: "Complete the payment in the window. Do not close this screen.",
     },
     verifying: {
       button: "Verifying payment…",
@@ -202,6 +201,10 @@ const PaymentPopup = ({
 
       setStage("awaiting");
       window.location.href = order.checkoutUrl;
+
+      setTimeout(() => {
+        onClose?.();
+      }, 3000);
 
       // if (!window.Razorpay) {
       //   setStage("idle");

@@ -100,6 +100,13 @@ const PaymentsPage = () => {
         priority: 2,
         sortable: true,
         minWidth: 220,
+        searchValue: (_, row) => {
+          return row.gateway === "razorpay"
+            ? row.razorpayPaymentId
+            : row.gateway === "easebuzz"
+              ? row.gatewayPaymentId
+              : row.partnerTxnId;
+        },
         render: (_, row) => {
           const paymentId =
             row.gateway === "razorpay"

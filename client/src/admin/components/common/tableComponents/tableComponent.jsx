@@ -176,17 +176,22 @@ const TableComponent = ({
 
       result = result.filter((row) =>
         normalizedColumns.some((col) => {
-          const val = col.render ? col.render(row[col.key], row) : row[col.key];
+          // Skip action columns
+          if (col.key === "actions") return false;
 
-          if (val === undefined || val === null) return false;
+          // Use custom searchValue if provided
+          const value = col.searchValue
+            ? col.searchValue(row[col.key], row)
+            : row[col.key];
+
+          if (value === undefined || value === null) return false;
 
           // Handle nested objects
-          if (typeof val === "object" && !React.isValidElement(val)) {
-            return JSON.stringify(val).toLowerCase().includes(searchValue);
+          if (typeof value === "object") {
+            return JSON.stringify(value).toLowerCase().includes(searchValue);
           }
 
-          // Handle normal values and rendered values
-          return String(val).toLowerCase().includes(searchValue);
+          return String(value).toLowerCase().includes(searchValue);
         }),
       );
     }
