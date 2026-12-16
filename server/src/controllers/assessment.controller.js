@@ -6,6 +6,7 @@ const Question = require("../models/question.model");
 const Program = require("../models/program.model");
 const Certificate = require("../models/certificate.model");
 const AssessmentSession = require("../models/assessmentSession.model");
+const { updateProgramStatus } = require("../services/campaignApi.service");
 
 const startAssessment = async (req, res) => {
   try {
@@ -238,7 +239,9 @@ const getAssessmentSession = async (req, res) => {
 
 const completeAssessment = async (req, res) => {
   try {
-    const { sessionId, forceSubmit } = req.body;
+    const { sessionId, forceSubmit, campaignToken } = req.body;
+    const normalizedCampaignToken =
+      typeof campaignToken === "string" ? campaignToken.trim() : "";
 
     /*
      * Validate user information
@@ -350,6 +353,12 @@ const completeAssessment = async (req, res) => {
       totalQuestions,
       percentage,
       passed,
+      ...(passed && normalizedCampaignToken
+        ? {
+            campaignToken: normalizedCampaignToken,
+            campaignPaymentStatus: 0,
+          }
+        : {}),
       answers,
       completedAt: new Date(),
     });
@@ -362,6 +371,25 @@ const completeAssessment = async (req, res) => {
     session.completedAt = new Date();
 
     await session.save();
+
+    if (passed && normalizedCampaignToken) {
+      try {
+        await updateProgramStatus({
+          token: normalizedCampaignToken,
+          program: program.name,
+          status: 0,
+        });
+      } catch (error) {
+        const failureDetail = error.response?.status
+          ? `HTTP ${error.response.status}`
+          : error.code || "network error";
+
+        console.error(
+          "Email campaign status=0 update failed:",
+          failureDetail,
+        );
+      }
+    }
 
     /*
      * Return result

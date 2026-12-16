@@ -7,6 +7,7 @@ const paymentRoutes = require("./payment.routes");
 const userRoutes = require("./users.routes");
 const certificateRoutes = require("./certificate.routes");
 const collectionRoutes = require("../integrations/amountCollection/collection.routes");
+const campaignRoutes = require("./campaign.routes");
 
 const {
   getPrograms,
@@ -32,6 +33,7 @@ router.use("/admin", adminRoutes);
 router.use("/assessment", assessmentRoutes);
 router.use("/payment", paymentRoutes);
 router.use("/users", userRoutes);
+router.use("/campaign", campaignRoutes);
 
 // Routes
 

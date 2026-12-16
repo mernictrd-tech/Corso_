@@ -40,6 +40,11 @@ const assessmentSchema = new mongoose.Schema(
       required: true,
     },
 
+    campaignToken: {
+      type: String,
+      trim: true,
+    },
+
     answers: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

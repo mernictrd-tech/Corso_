@@ -13,12 +13,14 @@ import VerifyCertificate from "../components/layout/VerifyCertificate";
 import ResetPassword from "../components/auth/ResetPassword";
 import MetaCoursePageViewTracker from "../components/MetaCoursePageViewTracker";
 import PaymentCallback from "../pages/PaymentCallback";
+import CampaignTokenCapture from "../components/CampaignTokenCapture";
 
 const AppRoutes = () => {
   return (
     <>
       <ScrollToTop />
       <MetaCoursePageViewTracker />
+      <CampaignTokenCapture />
       <Routes>
         <Route path="/" element={<Home />} />
 

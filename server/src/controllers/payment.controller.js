@@ -18,11 +18,52 @@ const {
 } = require("../services/certificate.service");
 const { sendEmail } = require("../services/ses.service");
 const { sendMetaEvent } = require("../services/metaConversionsApi");
+const { updateProgramStatus } = require("../services/campaignApi.service");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
+
+const markCampaignPaymentSuccessful = async (assessment, program) => {
+  const token = assessment.campaignToken?.trim();
+
+  if (!token || assessment.campaignPaymentStatus === 1) {
+    return;
+  }
+
+  const updatedAssessment = await Assessment.findOneAndUpdate(
+    {
+      _id: assessment._id,
+      campaignPaymentStatus: { $ne: 1 },
+    },
+    {
+      $set: { campaignPaymentStatus: 1 },
+    },
+    { new: true },
+  );
+
+  if (!updatedAssessment) {
+    return;
+  }
+
+  try {
+    await updateProgramStatus({
+      token,
+      program: program.name,
+      status: 1,
+    });
+  } catch (error) {
+    const failureDetail = error.response?.status
+      ? `HTTP ${error.response.status}`
+      : error.code || "network error";
+
+    console.error(
+      "Email campaign status=1 update failed:",
+      failureDetail,
+    );
+  }
+};
 
 /*
 |--------------------------------------------------------------------------
@@ -256,7 +297,7 @@ const createPaymentOrder = async (req, res) => {
 
 /*
 |--------------------------------------------------------------------------
-| Partner Callback (Indiaactive / Easebuzz → MERN)
+| Partner nom  (Indiaactive / Easebuzz → MERN)
 |--------------------------------------------------------------------------
 | Called server-to-server by indiaactive.com/easebuzz/success.php
 | after Easebuzz hash + transaction status have already been verified.
@@ -308,6 +349,20 @@ const handlePartnerCallback = async (req, res) => {
     // ---------------------------------------------------------
 
     if (payment.status === "paid") {
+      const assessment = await Assessment.findById(payment.assessment);
+
+      if (assessment?.campaignToken && assessment.campaignPaymentStatus !== 1) {
+        const program = await Program.findById(payment.program);
+
+        if (program) {
+          await markCampaignPaymentSuccessful(assessment, program);
+        } else {
+          console.error(
+            "Campaign status=1 update skipped: program not found for paid payment.",
+          );
+        }
+      }
+
       const existingCertificate = await Certificate.findOne({
         payment: payment._id,
       });
@@ -420,6 +475,8 @@ const handlePartnerCallback = async (req, res) => {
     payment.paidAt = new Date();
 
     await payment.save();
+
+    await markCampaignPaymentSuccessful(assessment, program);
 
     // ---------------------------------------------------------
     // 9. Meta Purchase event

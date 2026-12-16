@@ -589,6 +589,7 @@ const Assessment = () => {
         const response = await api.post("/assessment/complete", {
           sessionId,
           forceSubmit: forceSubmit,
+          campaignToken: sessionStorage.getItem("campaign_token") || "",
         });
 
         if (!response.data?.success) {
